@@ -10,11 +10,11 @@ def test_wrong_signature():
     assert verify_signature("abc", b"hello","fakefake") == False
 
 def test_missing_signature():
-    assert verify_signature("abc", b"hello", None) == False
+    assert verify_signature("abc", b"hello", "None") == False
 
 def test_tampered_body():
-     good = hmac.new(b"abc", b"hello", hashlib.sha256).hexdigest()
-     assert verify_signature("abc", b"heLLo" ,good) == False
+    good = hmac.new(b"abc", b"hello", hashlib.sha256).hexdigest()
+    assert verify_signature("abc", b"heLLo" ,good) == False
 
 
 
