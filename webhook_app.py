@@ -1,8 +1,11 @@
+import os
 from fastapi import FastAPI, Request, HTTPException
 from verify import verify_signature
 
+SECRET = os.environ.get("WEBHOOK_SECRET")
+if SECRET is None:
+    raise RuntimeError("WEBHOOK_SECRET is not set")
 app = FastAPI()
-SECRET = "abc"
 
 @app.post("/webhooks/orders")
 async def receive_order(request: Request):
