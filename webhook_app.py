@@ -1,4 +1,5 @@
 import os
+import time
 from fastapi import FastAPI, Request, HTTPException
 from verify import verify_signature
 
@@ -11,6 +12,13 @@ app = FastAPI()
 async def receive_order(request: Request):
     raw = await request.body()
     signature = request.headers.get("X-Signature")
-    if not verify_signature(SECRET, raw, signature):
+    timestamp = request.headers.get("X-Timestamp")
+    if timestamp is None:
+        raise HTTPException(status_code=401)
+    now = int(time.time())
+    if abs(now-int(timestamp)) > 300:
+        raise HTTPException(status_code=401)
+
+    if not verify_signature(SECRET, timestamp ,raw ,signature):
         raise HTTPException(status_code=401)
     return {"status": "accepted"}
