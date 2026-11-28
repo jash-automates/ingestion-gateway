@@ -15,8 +15,12 @@ async def receive_order(request: Request):
     timestamp = request.headers.get("X-Timestamp")
     if timestamp is None:
         raise HTTPException(status_code=401)
+    try:
+        ts = int(timestamp)
+    except ValueError:
+         raise HTTPException(status_code=401)
     now = int(time.time())
-    if abs(now-int(timestamp)) > 300:
+    if abs(now - ts) > 300:
         raise HTTPException(status_code=401)
 
     if not verify_signature(SECRET, timestamp ,raw ,signature):

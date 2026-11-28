@@ -25,3 +25,18 @@ def test_correct_signature_gives_200():
     response = client.post("/webhooks/orders", content=b"hello", 
 headers={"X-Timestamp":timestamp,"X-Signature": good})
     assert response.status_code == 200
+
+def test_stale_timestamp_gives_401():
+    timestamp = str(int(time.time()) - 600)
+    signed_text = timestamp.encode("utf-8") + b"." + b"hello"
+    good = hmac.new(b"abc", signed_text, hashlib.sha256).hexdigest()
+    response = client.post("/webhooks/orders", content=b"hello",
+headers={"X-Timestamp": timestamp, "X-Signature": good})
+    assert response.status_code == 401
+def test_unreadable_timestamp_gives_401():
+    timestamp = "abc"
+    signed_text = timestamp.encode("utf-8") + b"." + b"hello"
+    good = hmac.new(b"abc", signed_text, hashlib.sha256).hexdigest()
+    response = client.post("/webhooks/orders", content=b"hello",
+headers={"X-Timestamp": timestamp, "X-Signature": good})
+    assert response.status_code == 401
