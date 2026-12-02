@@ -9,7 +9,7 @@ from webhook_app import app
 client = TestClient(app)
 
 
-def test_missing_signature_gives_401():
+def test_missing_timestamp_gives_401():
     response = client.post("/webhooks/orders", content=b"hello")
     assert response.status_code == 401
 
