@@ -58,3 +58,11 @@ def test_unreadable_timestamp_gives_401():
         headers={"X-Timestamp": timestamp, "X-Signature": good},
     )
     assert response.status_code == 401
+
+
+def test_missing_signature_gives_401():
+    timestamp = str(int(time.time()))
+    response = client.post(
+        "/webhooks/orders", content=b"hello", headers={"X-Timestamp": timestamp}
+    )
+    assert response.status_code == 401
