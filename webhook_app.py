@@ -21,7 +21,7 @@ async def receive_order(request: Request):
     try:
         ts = int(timestamp)
     except ValueError:
-        raise HTTPException(status_code=401)
+        raise HTTPException(status_code=400)
     now = int(time.time())
     if abs(now - ts) > 300:
         raise HTTPException(status_code=401)

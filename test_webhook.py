@@ -49,7 +49,7 @@ def test_stale_timestamp_gives_401():
     assert response.status_code == 401
 
 
-def test_unreadable_timestamp_gives_401():
+def test_unreadable_timestamp_gives_400():
     timestamp = "abc"
     signed_text = timestamp.encode("utf-8") + b"." + b"hello"
     good = hmac.new(b"abc", signed_text, hashlib.sha256).hexdigest()
@@ -58,7 +58,7 @@ def test_unreadable_timestamp_gives_401():
         content=b"hello",
         headers={"X-Timestamp": timestamp, "X-Signature": good},
     )
-    assert response.status_code == 401
+    assert response.status_code == 400
 
 
 def test_missing_signature_gives_401():
