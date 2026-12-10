@@ -6,7 +6,8 @@ The front door of a payment-event automation system. It refuses forged and wrong
 1. A request with no timestamp is refused.
 2. A request with an unreadable timestamp gets 400. An old or future timestamp gets 401.
 3. A request with a wrong signature is refused.
-4. Rejects a ticket whose seal was already used, with status 409
+4. Rejects a ticket whose seal was already used, with status 409.
+
 ## Known limitation
 Tests share one notebook file (tickets.db). They pass because the clock changes between runs.
 Planned: give each test its own empty notebook.
