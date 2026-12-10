@@ -81,20 +81,19 @@ def test_future_timestamp_gives_401():
     assert response.status_code == 401
 
 
-@pytest.mark.xfail(reason="no replay memory yet, planned for Milestone 2", strict=True)
-def test_duplicate_ticket_gives_401():
+def test_duplicate_ticket_gives_409():
     timestamp = str(int(time.time()))
-    signed_text = timestamp.encode("utf-8") + b"." + b"hello"
+    signed_text = timestamp.encode("utf-8") + b"." + b"goodtime"
     good = hmac.new(b"abc", signed_text, hashlib.sha256).hexdigest()
     first = client.post(
         "/webhooks/orders",
-        content=b"hello",
+        content=b"goodtime",
         headers={"X-Timestamp": timestamp, "X-Signature": good},
     )
     second = client.post(
         "/webhooks/orders",
-        content=b"hello",
+        content=b"goodtime",
         headers={"X-Timestamp": timestamp, "X-Signature": good},
     )
     assert first.status_code == 200
-    assert second.status_code == 401
+    assert second.status_code == 409
