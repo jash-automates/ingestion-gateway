@@ -3,11 +3,13 @@ import time
 
 from fastapi import FastAPI, HTTPException, Request
 
+from notebook import open_notebook, record_ticket
 from verify import verify_signature
 
 SECRET = os.environ.get("WEBHOOK_SECRET")
 if SECRET is None:
     raise RuntimeError("WEBHOOK_SECRET is not set")
+conn = open_notebook("tickets.db")
 app = FastAPI()
 
 
@@ -28,4 +30,7 @@ async def receive_order(request: Request):
 
     if not verify_signature(SECRET, timestamp, raw, signature):
         raise HTTPException(status_code=401)
+
+    if not record_ticket(conn, signature):
+        raise HTTPException(status_code=409)
     return {"status": "accepted"}
