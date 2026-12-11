@@ -5,9 +5,17 @@ import time
 import pytest
 from fastapi.testclient import TestClient
 
+import webhook_app
+from notebook import open_notebook
 from webhook_app import app
 
 client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def clean_notebook(tmp_path, monkeypatch):
+    fresh = open_notebook(str(tmp_path / "test.db"))
+    monkeypatch.setattr(webhook_app, "conn", fresh)
 
 
 def test_missing_timestamp_gives_401():
@@ -83,16 +91,16 @@ def test_future_timestamp_gives_401():
 
 def test_duplicate_ticket_gives_409():
     timestamp = str(int(time.time()))
-    signed_text = timestamp.encode("utf-8") + b"." + b"goodtime"
+    signed_text = timestamp.encode("utf-8") + b"." + b"hello"
     good = hmac.new(b"abc", signed_text, hashlib.sha256).hexdigest()
     first = client.post(
         "/webhooks/orders",
-        content=b"goodtime",
+        content=b"hello",
         headers={"X-Timestamp": timestamp, "X-Signature": good},
     )
     second = client.post(
         "/webhooks/orders",
-        content=b"goodtime",
+        content=b"hello",
         headers={"X-Timestamp": timestamp, "X-Signature": good},
     )
     assert first.status_code == 200
