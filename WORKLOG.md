@@ -14,3 +14,11 @@ What broke: SQLite gave a ProgrammingError because the key was made in one threa
 What I learned: Door D protects the system from duplicate requests by remembering every seal it has already served.
 
 Known weakness: tests share tickets.db and pass because the clock moves. Next: give each test its own empty notebook.
+
+## Cycle 7: Milestone 2 closed, test isolation
+
+What I built: a pytest fixture that gives every test its own fresh notebook, and uses monkeypatch to swap the name conn inside webhook_app.
+
+What I learned: a test that passes only because the clock moves is not safe, so every test needs its own fresh notebook.
+
+Result: the duplicate test passes with the same letter as another test, so the suite no longer depends on the clock.
