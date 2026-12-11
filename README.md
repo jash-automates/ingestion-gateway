@@ -8,9 +8,7 @@ The front door of a payment-event automation system. It refuses forged and wrong
 3. A request with a wrong signature is refused.
 4. Rejects a ticket whose seal was already used, with status 409.
 
-## Known limitation
-Tests share one notebook file (tickets.db). They pass because the clock changes between runs.
-Planned: give each test its own empty notebook.
+5. Tests run each in their own fresh notebook, so they do not depend on each other or on the clock.
 
 ## Planned
 Store verified events, queue them, and notify staff with daily and monthly totals.
